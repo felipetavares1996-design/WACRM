@@ -57,6 +57,15 @@ interface WhatsAppMessage {
     button_reply?: { id: string; title: string }
     list_reply?: { id: string; title: string; description?: string }
   }
+  referral?: {
+    source_url?: string
+    source_id?: string
+    source_type?: string
+    headline?: string
+    body?: string
+    ctwa_clid?: string
+    media_type?: string
+  }
   /** Present when the customer swipe-replies to one of our messages. */
   context?: { id: string }
 }
@@ -582,6 +591,43 @@ async function processMessage(
   )
   if (!contactOutcome) return
   const contactRecord = contactOutcome.contact
+
+  try {
+    const ctwaClid = message.referral?.ctwa_clid
+    if (ctwaClid && ctwaClid.trim()) {
+      const { data: existingValue, error: existingError } = await supabaseAdmin()
+        .from('contact_custom_values')
+        .select('value')
+        .eq('contact_id', contactRecord.id)
+        .eq('custom_field_id', '44de2936-04df-40d1-a6cb-3130956fb794')
+        .maybeSingle()
+
+      if (existingError) {
+        throw existingError
+      }
+
+      if (!existingValue?.value || !String(existingValue.value).trim()) {
+        const { error: upsertError } = await supabaseAdmin()
+          .from('contact_custom_values')
+          .upsert(
+            {
+              contact_id: contactRecord.id,
+              custom_field_id: '44de2936-04df-40d1-a6cb-3130956fb794',
+              value: ctwaClid,
+            },
+            { onConflict: 'contact_id,custom_field_id' }
+          )
+
+        if (upsertError) {
+          throw upsertError
+        }
+
+        console.log(`[ctwa_clid capture] Saved ctwa_clid for contact ${contactRecord.id}`)
+      }
+    }
+  } catch (error) {
+    console.error('[ctwa_clid capture] Failed to capture ctwa_clid:', error)
+  }
 
   // Find or create conversation
   const convResult = await findOrCreateConversation(
