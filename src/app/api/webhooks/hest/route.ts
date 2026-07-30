@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { normalizePhone } from '@/lib/whatsapp/phone-utils'
+import { sendPurchaseToCapi } from '@/lib/meta/capi'
 
 const CTWA_CLID_CUSTOM_FIELD_ID = '44de2936-04df-40d1-a6cb-3130956fb794'
 
@@ -127,6 +128,26 @@ export async function POST(request: NextRequest) {
     console.error('[hest-webhook] sales upsert failed', upsertError)
     return NextResponse.json({ error: 'sales_save_failed' }, { status: 500 })
   }
+
+  after(async () => {
+    try {
+      const firstName = String(customer?.name ?? '').trim().split(/\s+/)[0] || undefined
+      const valueInReais = Number(order?.amount) / 100
+
+      await sendPurchaseToCapi({
+        orderId,
+        value: Number.isFinite(valueInReais) ? valueInReais : 0,
+        currency: String(order?.currency ?? 'BRL'),
+        email: customer?.email ?? undefined,
+        phone: customer?.phone ?? undefined,
+        cpf: customer?.document ?? undefined,
+        firstName,
+        ctwaClid: ctwaClid ?? undefined,
+      })
+    } catch (e) {
+      console.error('[HEST->CAPI] Falha ao enviar Purchase:', e)
+    }
+  })
 
   return NextResponse.json(
     {
