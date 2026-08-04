@@ -9,6 +9,7 @@ import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { validateAiCredentials } from '@/lib/ai/validate'
 import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, type AiProvider } from '@/lib/ai/types'
+import { isMissingColumnError } from '@/lib/ai/config'
 
 function bad(message: string) {
   return NextResponse.json({ error: message }, { status: 400 })
@@ -25,18 +26,38 @@ export async function GET() {
   try {
     const { supabase, accountId } = await getCurrentAccount()
 
-    const { data, error } = await supabase
-      .from('ai_configs')
-      // `api_key` is selected only to derive `has_key` — it is stripped
-      // out below and never returned to the client.
-      .select(
-        'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, temperature, reasoning_mode',
-      )
-      .eq('account_id', accountId)
-      .maybeSingle()
+    const selectCandidates = [
+      'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, temperature, reasoning_mode',
+      'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+    ]
+    let data: Record<string, unknown> | null = null
+    let queryError: unknown = null
 
-    if (error) {
-      console.error('[ai/config GET] fetch error:', error)
+    for (const columns of selectCandidates) {
+      const { data: row, error } = await supabase
+        .from('ai_configs')
+        // `api_key` is selected only to derive `has_key` — it is stripped
+        // out below and never returned to the client.
+        .select(columns)
+        .eq('account_id', accountId)
+        .maybeSingle()
+
+      if (!error) {
+        data = row as Record<string, unknown> | null
+        queryError = null
+        break
+      }
+
+      if (columns === selectCandidates[0] && isMissingColumnError(error)) {
+        continue
+      }
+
+      queryError = error
+      break
+    }
+
+    if (queryError) {
+      console.error('[ai/config GET] fetch error:', queryError)
       return NextResponse.json(
         { error: 'Failed to load AI configuration' },
         { status: 500 },
@@ -209,46 +230,94 @@ export async function POST(request: Request) {
     }
 
     const encryptedKey = rawKey ? encrypt(rawKey) : null
-    const shared: Record<string, unknown> = {
+    const sharedBase: Record<string, unknown> = {
       provider,
       model,
       system_prompt: systemPrompt,
       is_active: isActive,
       auto_reply_enabled: autoReplyEnabled,
       auto_reply_max_per_conversation: maxPer,
+    }
+    const sharedWithAdvanced: Record<string, unknown> = {
+      ...sharedBase,
       temperature,
       reasoning_mode: reasoningMode,
     }
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.
-    if (handoffProvided) shared.handoff_agent_id = handoffAgentId
+    if (handoffProvided) sharedBase.handoff_agent_id = handoffAgentId
     if (rawEmbeddingsKey) {
-      shared.embeddings_api_key = encrypt(rawEmbeddingsKey)
+      sharedBase.embeddings_api_key = encrypt(rawEmbeddingsKey)
     } else if (clearEmbeddingsKey) {
-      shared.embeddings_api_key = null
+      sharedBase.embeddings_api_key = null
     }
 
+    const saveCandidates = [
+      {
+        includeAdvanced: true,
+        payload: sharedWithAdvanced,
+      },
+      {
+        includeAdvanced: false,
+        payload: sharedBase,
+      },
+    ]
+
+    const updatePayload = (includeAdvanced: boolean) =>
+      encryptedKey
+        ? {
+            ...(includeAdvanced ? sharedWithAdvanced : sharedBase),
+            api_key: encryptedKey,
+          }
+        : includeAdvanced
+          ? sharedWithAdvanced
+          : sharedBase
+
     if (existing) {
-      const { error: upErr } = await supabase
-        .from('ai_configs')
-        .update(encryptedKey ? { ...shared, api_key: encryptedKey } : shared)
-        .eq('account_id', accountId)
-      if (upErr) {
-        console.error('[ai/config POST] update error:', upErr)
+      let updateError: unknown = null
+      for (const candidate of saveCandidates) {
+        const { error: upErr } = await supabase
+          .from('ai_configs')
+          .update(updatePayload(candidate.includeAdvanced))
+          .eq('account_id', accountId)
+        if (!upErr) {
+          updateError = null
+          break
+        }
+        if (candidate.includeAdvanced && isMissingColumnError(upErr)) {
+          continue
+        }
+        updateError = upErr
+        break
+      }
+      if (updateError) {
+        console.error('[ai/config POST] update error:', updateError)
         return NextResponse.json(
           { error: 'Failed to save AI configuration' },
           { status: 500 },
         )
       }
     } else {
-      const { error: insErr } = await supabase.from('ai_configs').insert({
-        account_id: accountId,
-        created_by: userId,
-        api_key: encryptedKey, // guaranteed non-null: rawKey required when no existing row
-        ...shared,
-      })
-      if (insErr) {
-        console.error('[ai/config POST] insert error:', insErr)
+      let insertError: unknown = null
+      for (const candidate of saveCandidates) {
+        const { error: insErr } = await supabase.from('ai_configs').insert({
+          account_id: accountId,
+          created_by: userId,
+          api_key: encryptedKey, // guaranteed non-null: rawKey required when no existing row
+          ...(candidate.includeAdvanced ? sharedWithAdvanced : sharedBase),
+        })
+        if (!insErr) {
+          insertError = null
+          break
+        }
+        if (candidate.includeAdvanced && isMissingColumnError(insErr)) {
+          continue
+        }
+        insertError = insErr
+        break
+      }
+      if (insertError) {
+        console.error('[ai/config POST] insert error:', insertError)
         return NextResponse.json(
           { error: 'Failed to save AI configuration' },
           { status: 500 },

@@ -12,12 +12,28 @@ interface AiConfigRow {
   auto_reply_max_per_conversation: number
   handoff_agent_id: string | null
   embeddings_api_key: string | null
-  temperature: number
-  reasoning_mode: 'low' | 'medium' | 'high'
+  temperature?: number | null
+  reasoning_mode?: 'low' | 'medium' | 'high' | null
 }
 
-const CONFIG_COLUMNS =
-  'provider, model, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key, temperature, reasoning_mode'
+export const AI_CONFIG_COLUMNS =
+  'provider, model, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key'
+export const AI_CONFIG_COLUMNS_WITH_ADVANCED = `${AI_CONFIG_COLUMNS}, temperature, reasoning_mode`
+
+export function isMissingColumnError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const message =
+    typeof (error as { message?: unknown }).message === 'string'
+      ? (error as { message: string }).message
+      : ''
+  const details =
+    typeof (error as { details?: unknown }).details === 'string'
+      ? (error as { details: string }).details
+      : ''
+  return /column .* does not exist|undefined column|does not exist/i.test(
+    `${message}\n${details}`,
+  )
+}
 
 /**
  * Load and decrypt the account's AI config for *use* (draft or
@@ -36,16 +52,35 @@ export async function loadAiConfig(
   opts: { requireActive?: boolean } = {},
 ): Promise<AiConfig | null> {
   const { requireActive = true } = opts
-  const { data, error } = await db
-    .from('ai_configs')
-    .select(CONFIG_COLUMNS)
-    .eq('account_id', accountId)
-    .maybeSingle()
+  const selectCandidates = [AI_CONFIG_COLUMNS_WITH_ADVANCED, AI_CONFIG_COLUMNS]
+  let data: Record<string, unknown> | null = null
+  let queryError: unknown = null
 
-  if (error) throw error
+  for (const columns of selectCandidates) {
+    const result = await db
+      .from('ai_configs')
+      .select(columns)
+      .eq('account_id', accountId)
+      .maybeSingle()
+
+    if (!result.error) {
+      data = result.data as Record<string, unknown> | null
+      queryError = null
+      break
+    }
+
+    if (columns === AI_CONFIG_COLUMNS_WITH_ADVANCED && isMissingColumnError(result.error)) {
+      continue
+    }
+
+    queryError = result.error
+    break
+  }
+
+  if (queryError) throw queryError
   if (!data) return null
 
-  const row = data as AiConfigRow
+  const row = data as unknown as AiConfigRow
   // The Playground passes requireActive:false so an admin can test the
   // agent before flipping the master switch on.
   if (requireActive && !row.is_active) return null

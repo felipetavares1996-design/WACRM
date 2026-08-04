@@ -77,6 +77,8 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
     embeddingsApiKey: null,
+    temperature: 0.7,
+    reasoningMode: 'medium' as const,
     ...overrides,
   }
 }

@@ -6,7 +6,7 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: (v: string) => `plain:${v}`,
 }))
 
-import { loadAiConfig } from './config'
+import { isMissingColumnError, loadAiConfig } from './config'
 
 function dbReturning(row: Record<string, unknown> | null): SupabaseClient {
   const chain = {
@@ -15,6 +15,36 @@ function dbReturning(row: Record<string, unknown> | null): SupabaseClient {
     eq: () => chain,
     maybeSingle: () => Promise.resolve({ data: row, error: null }),
   }
+  return chain as unknown as SupabaseClient
+}
+
+function dbWithMissingColumnFallback(
+  row: Record<string, unknown> | null,
+): SupabaseClient {
+  let selectCalls = 0
+  const buildQueryChain = () => {
+    const query = {
+      eq: () => query,
+      maybeSingle: () => {
+        if (selectCalls === 1) {
+          return Promise.resolve({
+            data: null,
+            error: { message: 'column "temperature" does not exist' },
+          })
+        }
+        return Promise.resolve({ data: row, error: null })
+      },
+    }
+    selectCalls += 1
+    return query
+  }
+
+  const chain = {
+    from: () => ({
+      select: () => buildQueryChain(),
+    }),
+  }
+
   return chain as unknown as SupabaseClient
 }
 
@@ -30,6 +60,23 @@ const ROW = {
 }
 
 describe('loadAiConfig requireActive', () => {
+  it('recognizes missing column errors', () => {
+    expect(
+      isMissingColumnError({ message: 'column "temperature" does not exist' }),
+    ).toBe(true)
+  })
+
+  it('retries without advanced columns when the database is missing them', async () => {
+    const config = await loadAiConfig(dbWithMissingColumnFallback(ROW), 'acct', {
+      requireActive: false,
+    })
+
+    expect(config).not.toBeNull()
+    expect(config!.provider).toBe('openai')
+    expect(config!.temperature).toBe(0.7)
+    expect(config!.reasoningMode).toBe('medium')
+  })
+
   it('returns null for an inactive config by default', async () => {
     expect(await loadAiConfig(dbReturning(ROW), 'acct')).toBeNull()
   })

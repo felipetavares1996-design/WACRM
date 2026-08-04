@@ -89,27 +89,39 @@ export function AiConfig() {
     setLoading(true);
     try {
       const res = await fetch('/api/ai/config');
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error(data.error ?? t('loadFailed'));
+        toast.error(data?.error ?? t('loadFailed'));
         return;
       }
-      if (data.configured) {
+      if (data?.configured) {
         setConfigured(true);
-        setProvider(data.provider);
-        setModel(data.model);
+        setProvider(data.provider ?? 'openai');
+        setModel(data.model ?? AI_PROVIDER_DEFAULT_MODEL.openai);
         setSystemPrompt(data.system_prompt ?? '');
-        setIsActive(data.is_active);
-        setAutoReplyEnabled(data.auto_reply_enabled);
-        setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
+        setIsActive(Boolean(data.is_active));
+        setAutoReplyEnabled(Boolean(data.auto_reply_enabled));
+        setMaxPerConversation(Number(data.auto_reply_max_per_conversation ?? 3));
         setHandoffAgentId(data.handoff_agent_id ?? '');
-        setTemperature(data.temperature ?? 0.7);
-        setReasoningMode(data.reasoning_mode ?? 'medium');
+        setTemperature(Number.isFinite(Number(data.temperature)) ? Number(data.temperature) : 0.7);
+        setReasoningMode(
+          data.reasoning_mode === 'low' || data.reasoning_mode === 'high'
+            ? data.reasoning_mode
+            : 'medium',
+        );
         setHasStoredKey(Boolean(data.has_key));
         setApiKey(data.has_key ? MASKED_KEY : '');
         setKeyEdited(false);
         setHasStoredEmbeddingsKey(Boolean(data.has_embeddings_key));
         setEmbeddingsKey(data.has_embeddings_key ? MASKED_KEY : '');
+        setEmbeddingsKeyEdited(false);
+      } else {
+        setConfigured(false);
+        setHasStoredKey(false);
+        setApiKey('');
+        setKeyEdited(false);
+        setHasStoredEmbeddingsKey(false);
+        setEmbeddingsKey('');
         setEmbeddingsKeyEdited(false);
       }
     } catch {
