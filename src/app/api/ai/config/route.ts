@@ -10,6 +10,7 @@ import { validateAiCredentials } from '@/lib/ai/validate'
 import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { isMissingColumnError } from '@/lib/ai/config'
+import { sanitizeSystemPrompt } from '@/lib/ai/system-prompt'
 
 function bad(message: string) {
   return NextResponse.json({ error: message }, { status: 400 })
@@ -105,10 +106,7 @@ export async function POST(request: Request) {
     const model = typeof body.model === 'string' ? body.model.trim() : ''
     if (!model) return bad('model is required')
 
-    const systemPrompt =
-      typeof body.system_prompt === 'string' && body.system_prompt.trim()
-        ? body.system_prompt.trim()
-        : null
+    const systemPrompt = sanitizeSystemPrompt(body.system_prompt)
     const isActive = body.is_active === true
     const autoReplyEnabled = body.auto_reply_enabled === true
 
