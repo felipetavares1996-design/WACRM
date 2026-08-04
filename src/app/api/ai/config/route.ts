@@ -30,7 +30,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` — it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+        'provider, model, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, temperature, reasoning_mode',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -90,6 +90,15 @@ export async function POST(request: Request) {
         : null
     const isActive = body.is_active === true
     const autoReplyEnabled = body.auto_reply_enabled === true
+
+    let temperature = Number(body.temperature ?? 0.7)
+    if (!Number.isFinite(temperature)) temperature = 0.7
+    temperature = Math.min(1.0, Math.max(0.0, Math.round(temperature * 100) / 100))
+
+    const validModes = ['low', 'medium', 'high'] as const
+    type ReasoningMode = typeof validModes[number]
+    const reasoningMode: ReasoningMode =
+      validModes.includes(body.reasoning_mode) ? body.reasoning_mode : 'medium'
 
     let maxPer = Number(body.auto_reply_max_per_conversation)
     if (!Number.isFinite(maxPer)) maxPer = 3
@@ -167,6 +176,8 @@ export async function POST(request: Request) {
           autoReplyMaxPerConversation: maxPer,
           handoffAgentId: null,
           embeddingsApiKey: null,
+          temperature,
+          reasoningMode,
         })
       } catch (err) {
         if (err instanceof AiError) {
@@ -205,6 +216,8 @@ export async function POST(request: Request) {
       is_active: isActive,
       auto_reply_enabled: autoReplyEnabled,
       auto_reply_max_per_conversation: maxPer,
+      temperature,
+      reasoning_mode: reasoningMode,
     }
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.

@@ -29,6 +29,10 @@ export interface AiConfig {
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** LLM temperature (0.0 = deterministic → 1.0 = creative). Default 0.7. */
+  temperature: number
+  /** Depth of reasoning applied before answering. Default 'medium'. */
+  reasoningMode: 'low' | 'medium' | 'high'
 }
 
 /** A single conversation turn in the shape both providers accept. */

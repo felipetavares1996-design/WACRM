@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Sparkles, CheckCircle2, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Sparkles, CheckCircle2, Trash2, Eye, EyeOff, Brain, Zap, Gauge } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { Slider } from '@/components/ui/slider';
 import {
   Card,
   CardContent,
@@ -74,6 +75,8 @@ export function AiConfig() {
   const [maxPerConversation, setMaxPerConversation] = useState(3);
   // Empty string = leave unassigned (shared queue).
   const [handoffAgentId, setHandoffAgentId] = useState('');
+  const [temperature, setTemperature] = useState(0.7);
+  const [reasoningMode, setReasoningMode] = useState<'low' | 'medium' | 'high'>('medium');
   const [members, setMembers] = useState<AccountMember[]>([]);
 
   // Guard keyed on the account (not a bare boolean) so an in-place
@@ -100,6 +103,8 @@ export function AiConfig() {
         setAutoReplyEnabled(data.auto_reply_enabled);
         setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
         setHandoffAgentId(data.handoff_agent_id ?? '');
+        setTemperature(data.temperature ?? 0.7);
+        setReasoningMode(data.reasoning_mode ?? 'medium');
         setHasStoredKey(Boolean(data.has_key));
         setApiKey(data.has_key ? MASKED_KEY : '');
         setKeyEdited(false);
@@ -151,6 +156,8 @@ export function AiConfig() {
     auto_reply_enabled: autoReplyEnabled,
     auto_reply_max_per_conversation: maxPerConversation,
     handoff_agent_id: handoffAgentId || null,
+    temperature,
+    reasoning_mode: reasoningMode,
   });
 
   const handleTest = async () => {
@@ -219,6 +226,8 @@ export function AiConfig() {
         setAutoReplyEnabled(false);
         setSystemPrompt('');
         setHandoffAgentId('');
+        setTemperature(0.7);
+        setReasoningMode('medium');
       } else {
         const data = await res.json();
         toast.error(data.error ?? t('removeFailed'));
@@ -482,6 +491,88 @@ export function AiConfig() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Brain className="h-4 w-4 text-primary" /> Inteligência do Agente
+            </CardTitle>
+            <CardDescription>
+              Controle como seu agente pensa e responde. Não sabe o que escolher? Deixe no padrão — já funciona muito bem.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-sm font-medium">Criatividade das respostas</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {temperature <= 0.3
+                      ? '🎯 Preciso — responde sempre da mesma forma, ideal para preços e dados'
+                      : temperature <= 0.6
+                      ? '⚖️ Equilibrado — natural e consistente, bom para a maioria dos casos'
+                      : temperature <= 0.8
+                      ? '💬 Natural — varia um pouco o jeito de falar, mais humanizado'
+                      : '🎨 Criativo — responde de formas diferentes, bom para engajamento'}
+                  </p>
+                </div>
+                <span className="text-sm font-semibold tabular-nums text-primary w-8 text-right">
+                  {Math.round(temperature * 100)}%
+                </span>
+              </div>
+              <Slider
+                min={0}
+                max={1}
+                step={0.01}
+                value={[temperature]}
+                onValueChange={(value) => {
+                  const next = Array.isArray(value) ? value[0] : value
+                  setTemperature(typeof next === 'number' ? next : temperature)
+                }}
+                disabled={disabled}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>🎯 Preciso</span>
+                <span>⚖️ Padrão (70%)</span>
+                <span>🎨 Criativo</span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Nível de raciocínio</Label>
+              <p className="text-xs text-muted-foreground">
+                Define o quanto o agente "pensa" antes de responder. Mais profundo = mais inteligente, porém um pouco mais lento.
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  { value: 'low', icon: Zap, label: 'Rápido', desc: 'Respostas instantâneas. Ideal para perguntas simples e FAQs.' },
+                  { value: 'medium', icon: Gauge, label: 'Padrão', desc: 'Equilíbrio perfeito entre velocidade e inteligência. Recomendado.' },
+                  { value: 'high', icon: Brain, label: 'Profundo', desc: 'Analisa melhor objeções e situações complexas. Levemente mais lento.' },
+                ] as const).map(({ value, icon: Icon, label, desc }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => !disabled && setReasoningMode(value)}
+                    disabled={disabled}
+                    className={`flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-all ${
+                      reasoningMode === value
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                        : 'border-border hover:border-muted-foreground/50 hover:bg-muted/30'
+                    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <Icon className={`h-3.5 w-3.5 ${reasoningMode === value ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={`text-xs font-semibold ${reasoningMode === value ? 'text-primary' : 'text-foreground'}`}>
+                        {label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-snug">{desc}</p>
+                  </button>
+                ))}
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -12,10 +12,12 @@ interface AiConfigRow {
   auto_reply_max_per_conversation: number
   handoff_agent_id: string | null
   embeddings_api_key: string | null
+  temperature: number
+  reasoning_mode: 'low' | 'medium' | 'high'
 }
 
 const CONFIG_COLUMNS =
-  'provider, model, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key'
+  'provider, model, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key, temperature, reasoning_mode'
 
 /**
  * Load and decrypt the account's AI config for *use* (draft or
@@ -79,6 +81,8 @@ export async function loadAiConfig(
     autoReplyMaxPerConversation: row.auto_reply_max_per_conversation,
     handoffAgentId: row.handoff_agent_id,
     embeddingsApiKey,
+    temperature: row.temperature ?? 0.7,
+    reasoningMode: row.reasoning_mode ?? 'medium',
   }
 }
 

@@ -10,6 +10,8 @@ export interface ProviderArgs {
   systemPrompt: string
   messages: ChatMessage[]
   timeoutMs: number
+  /** LLM temperature 0.0–1.0. Undefined = use provider default. */
+  temperature?: number
 }
 
 /**
