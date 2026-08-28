@@ -30,6 +30,10 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
+import {
+  WhatsAppEmbeddedSignup,
+  type EmbeddedSignupResult,
+} from './whatsapp-embedded-signup';
 
 const MASKED_TOKEN = '••••••••••••••••';
 
@@ -371,6 +375,11 @@ export function WhatsAppConfig() {
     toast.success('Webhook URL copied to clipboard');
   }
 
+  async function handleOAuthSuccess(_result: EmbeddedSignupResult) {
+    // Refresh the full config panel so every status banner updates.
+    if (accountId) await fetchConfig(accountId);
+  }
+
   if (loading) {
     return (
       <section className="animate-in fade-in-50 duration-200">
@@ -430,6 +439,38 @@ export function WhatsAppConfig() {
             </div>
           </Alert>
         )}
+
+        {/* ── Embedded Signup (One-click OAuth) ───────────────────────── */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-foreground">{t('oauthTitle')}</CardTitle>
+            <CardDescription className="text-muted-foreground">
+              {t('oauthDesc')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {config && connectionStatus === 'connected' && (
+              <div className="flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                <CheckCircle2 className="size-4 text-primary shrink-0" />
+                <span>
+                  {t('oauthAlreadyConnected')}
+                  {config.phone_number_id && config.phone_number_id !== 'PENDING_SETUP' && (
+                    <span className="ml-1 font-mono text-xs text-foreground">
+                      ({config.phone_number_id})
+                    </span>
+                  )}
+                </span>
+              </div>
+            )}
+            <WhatsAppEmbeddedSignup
+              onSuccess={handleOAuthSuccess}
+              disabled={loading || saving}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t('oauthHint')}
+            </p>
+          </CardContent>
+        </Card>
 
         {/* Connection Status */}
         <Alert className="bg-card border-border">

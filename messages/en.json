@@ -1491,7 +1491,11 @@
       "step4_3": "Paste the <strong class=\"text-foreground\">Webhook Callback URL</strong> from above",
       "step4_4": "Enter the same <strong class=\"text-foreground\">Verify Token</strong> you set here",
       "step4_5": "Subscribe to \"messages\" webhook field",
-      "metaDocs": "Meta WhatsApp API Documentation"
+      "metaDocs": "Meta WhatsApp API Documentation",
+      "oauthTitle": "Quick Connect — Embedded Signup",
+      "oauthDesc": "Connect your WhatsApp Business account in one click. Meta will open a secure popup where you authorise access — no copying tokens manually.",
+      "oauthAlreadyConnected": "Already connected via OAuth.",
+      "oauthHint": "Clicking the button opens a Meta popup. Complete the flow, then add your 2FA PIN in the credentials form below to enable inbound messages."
     },
     "sections": {
       "overview": "Overview",
