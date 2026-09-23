@@ -382,7 +382,7 @@ export default function PipelinesPage() {
             gateReason="create deals"
             disabled={!selectedPipelineId || stages.length === 0}
             onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            className="bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/30 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 motion-safe:transition-[background-color,box-shadow]"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t("addDeal")}
