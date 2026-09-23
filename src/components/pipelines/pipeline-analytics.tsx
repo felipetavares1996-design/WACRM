@@ -95,12 +95,13 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
 
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-card/60 p-4 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <Metric
           icon={<BarChart3 className="h-4 w-4 text-muted-foreground" />}
           label={t("totalDeals")}
           value={String(stats.totalCount)}
           tooltip={t("totalDealsTooltip")}
+          accent="var(--muted-foreground)"
           t={t}
         />
         <Metric
@@ -108,6 +109,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           label={t("pipelineValue")}
           value={formatCurrency(stats.totalValue, defaultCurrency)}
           tooltip={t("pipelineValueTooltip")}
+          accent="var(--primary)"
           t={t}
         />
         <Metric
@@ -115,6 +117,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           label={t("avgDealSize")}
           value={formatCurrency(stats.avgValue, defaultCurrency)}
           tooltip={t("avgDealSizeTooltip")}
+          accent="oklch(0.707 0.165 254.624)"
           t={t}
         />
         <Metric
@@ -122,6 +125,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           label={t("weightedValue")}
           value={formatCurrency(stats.weightedValue, defaultCurrency)}
           tooltip={t("weightedValueTooltip")}
+          accent="oklch(0.714 0.203 305.504)"
           t={t}
         />
         <Metric
@@ -129,6 +133,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           label={t("wonThisMonth")}
           value={String(stats.wonThisMonth)}
           tooltip={t("wonThisMonthTooltip")}
+          accent="var(--primary)"
           t={t}
         />
         <Metric
@@ -136,6 +141,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           label={t("lostThisMonth")}
           value={String(stats.lostThisMonth)}
           tooltip={t("lostThisMonthTooltip")}
+          accent="oklch(0.704 0.191 22.216)"
           t={t}
         />
       </div>
@@ -148,17 +154,32 @@ function Metric({
   label,
   value,
   tooltip,
+  accent,
   t,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   tooltip: string;
+  /**
+   * Accent color for the card's bottom hairline + soft outer glow.
+   * Two distinct effects: a 55%-opacity bottom border line and a
+   * 15%-opacity soft outer shadow, both derived from the same color
+   * via color-mix so they track the icon hue. Accepts a CSS var
+   * (var(--primary)) or a literal oklch() string.
+   */
+  accent: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: any;
 }) {
   return (
-    <div className="rounded-lg bg-muted/50 p-3">
+    <div
+      className="rounded-lg border border-border/60 bg-card p-3 shadow-sm"
+      style={{
+        borderBottomColor: `color-mix(in oklab, ${accent} 55%, transparent)`,
+        boxShadow: `0 0 0 1px color-mix(in oklab, ${accent} 15%, transparent), 0 1px 2px 0 color-mix(in oklab, ${accent} 15%, transparent)`,
+      }}
+    >
       <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
         {icon}
         <span>{label}</span>
