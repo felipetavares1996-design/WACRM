@@ -5,15 +5,18 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { subscribeWabaToApp, verifyPhoneNumber } from '@/lib/whatsapp/meta-api'
 import { createOAuthState, isAllowedOAuthOrigin, isPhoneNumberAvailable, resolveSignupSelection, verifyOAuthState } from '@/lib/whatsapp/oauth-security'
+import { canManageWhatsApp, resolveWhatsAppActor } from '@/lib/whatsapp/access'
 
 /**
- * POST /api/whatsapp/oauth
+ * GET/POST /api/whatsapp/oauth
  *
  * Server-side leg of the Meta Embedded Signup (v4) flow.
- * Body: { code: string, waba_id?: string, phone_number_id?: string }
+ * GET  — authenticate + authorise → issue CSRF state cookie
+ * POST — verify state, exchange code → token, validate assets, persist.
  *
- * Steps: exchange code → token, resolve WABA/phone IDs, subscribe
- * WABA webhooks, encrypt + upsert into whatsapp_config.
+ * Security: requires admin role; state is HMAC-bound to tenant;
+ * cookie is consumed on first use; assets validated server-side.
+ * No tokens/codes/secrets are written to logs.
  */
 
 const META_API_BASE = 'https://graph.facebook.com/v21.0'
@@ -28,9 +31,10 @@ export async function GET(request: Request) {
 
   const secret = process.env.ENCRYPTION_KEY
   if (!secret) return NextResponse.json({ error: 'OAuth is not configured' }, { status: 500 })
-  const accountId = await resolveAccountId(supabase, user.id)
-  if (!accountId) return NextResponse.json({ error: 'Your profile is not linked to an account.' }, { status: 403 })
-  const state = createOAuthState(accountId, secret)
+  const actor = await resolveWhatsAppActor(supabase, user.id)
+  if (!actor) return NextResponse.json({ error: 'Your profile is not linked to an account.' }, { status: 403 })
+  if (!canManageWhatsApp(actor)) return NextResponse.json({ error: 'Administrator permission required.' }, { status: 403 })
+  const state = createOAuthState(actor.accountId, secret)
   const response = NextResponse.json({ state })
   response.cookies.set(OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
@@ -54,18 +58,6 @@ function supabaseAdmin() {
   return _adminClient
 }
 
-async function resolveAccountId(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  userId: string
-): Promise<string | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('account_id')
-    .eq('user_id', userId)
-    .maybeSingle()
-  if (error || !data?.account_id) return null
-  return data.account_id as string
-}
 
 export async function POST(request: Request) {
   try {
@@ -75,13 +67,18 @@ export async function POST(request: Request) {
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    const accountId = await resolveAccountId(supabase, user.id)
-    if (!accountId) {
+    const actor = await resolveWhatsAppActor(supabase, user.id)
+    if (!actor) {
       return NextResponse.json(
         { error: 'Your profile is not linked to an account.' },
         { status: 403 }
       )
     }
+    if (!canManageWhatsApp(actor)) {
+      return NextResponse.json({ error: 'Administrator permission required.' }, { status: 403 })
+    }
+    const accountId = actor.accountId
+    const userId = user.id
 
     // ── Parse body ─────────────────────────────────────────────────────────
     if (!isAllowedOAuthOrigin(request) || request.headers.get('x-wacrm-oauth') !== '1') {
@@ -106,6 +103,35 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Select exactly one WABA and phone number' }, { status: 400 })
     }
 
+    // ── Pre-flight: DB conflict checks BEFORE touching Meta ───────────────
+    // This ensures we never exchange a code or subscribe a WABA when the
+    // outcome is already determined to be a conflict. Preserves existing
+    // connections and avoids wasting the 30 s code TTL.
+    const { data: existingConfig } = await supabase
+      .from('whatsapp_config')
+      .select('id, phone_number_id, registered_at')
+      .eq('account_id', accountId)
+      .maybeSingle()
+
+    if (existingConfig && existingConfig.phone_number_id !== selection.phoneNumberId) {
+      return NextResponse.json(
+        { error: 'This account already has a WhatsApp number connected. Disconnect it before choosing another.' },
+        { status: 409 }
+      )
+    }
+
+    const { data: phoneConflict } = await supabaseAdmin()
+      .from('whatsapp_config')
+      .select('account_id')
+      .eq('phone_number_id', selection.phoneNumberId)
+      .maybeSingle()
+    if (!isPhoneNumberAvailable(phoneConflict?.account_id, accountId)) {
+      return NextResponse.json(
+        { error: 'This phone number is already connected to another account.' },
+        { status: 409 }
+      )
+    }
+
     const appId = process.env.NEXT_PUBLIC_META_APP_ID
     const appSecret = process.env.META_APP_SECRET
     if (!appId || !appSecret) {
@@ -125,12 +151,13 @@ export async function POST(request: Request) {
     const tokenData: { access_token?: string; error?: { message?: string } } = await tokenRes.json()
     if (!tokenRes.ok || !tokenData.access_token) {
       const msg = tokenData.error?.message ?? `Token exchange failed (HTTP ${tokenRes.status})`
-      console.error('[whatsapp/oauth] Token exchange failed:', msg)
+      // Do NOT log the code — it's a secret credential.
+      console.error('[whatsapp/oauth] Token exchange failed (status:', tokenRes.status, ')')
       return NextResponse.json({ error: msg }, { status: 400 })
     }
     const accessToken: string = tokenData.access_token
 
-    const response = await finishOAuth(supabase, accountId, user.id, accessToken, selection.wabaId, selection.phoneNumberId)
+    const response = await finishOAuth(supabase, accountId, userId, accessToken, selection.wabaId, selection.phoneNumberId, existingConfig)
     response.cookies.delete(OAUTH_STATE_COOKIE)
     return response
   } catch (error) {
@@ -139,7 +166,9 @@ export async function POST(request: Request) {
   }
 }
 
-// ── Helper: steps 2-8 (resolve IDs, subscribe, persist) ──────────────────────
+// ── Helper: Meta API steps + persist ─────────────────────────────────────────
+// Pre-flight conflict checks are performed in POST before calling this.
+// `preCheckedExistingRow` is the config row fetched during pre-flight.
 async function finishOAuth(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
@@ -147,8 +176,12 @@ async function finishOAuth(
   userId: string,
   accessToken: string,
   wabaId: string,
-  phoneNumberId: string
+  phoneNumberId: string,
+  preCheckedExistingRow: { id: string; phone_number_id: string; registered_at: string | null } | null
 ): Promise<NextResponse> {
+  const existingRow = preCheckedExistingRow
+
+  // ── Step 2: Validate WABA ownership server-side ───────────────────────
   const phonesRes = await fetch(`${META_API_BASE}/${wabaId}/phone_numbers?fields=id,display_phone_number,verified_name`, { headers: { Authorization: `Bearer ${accessToken}` } })
   const phonesData: { data?: Array<{ id: string; display_phone_number?: string; verified_name?: string }> } = await phonesRes.json()
   const selectedPhone = phonesData.data?.find((phone) => phone.id === phoneNumberId)
@@ -156,58 +189,41 @@ async function finishOAuth(
     return NextResponse.json({ error: 'The selected WABA or phone number is not authorized for this session' }, { status: 403 })
   }
 
-  // Phone display info (non-fatal)
+  // ── Step 3: Verify phone metadata (fatal) ────────────────────────────
   let phoneInfo: { id: string; display_phone_number?: string; verified_name?: string } = selectedPhone
   try {
     phoneInfo = await verifyPhoneNumber({ phoneNumberId, accessToken })
   } catch (err) {
-    console.warn('[whatsapp/oauth] Phone info (non-fatal):', err)
+    const message = err instanceof Error ? err.message : 'Phone verification failed'
+    console.warn('[whatsapp/oauth] Phone verification failed:', message)
+    return NextResponse.json({ error: 'The selected phone number could not be verified by Meta.' }, { status: 502 })
   }
 
-  // Subscribe WABA webhooks. A failed subscription is recoverable, but the
-  // tenant must remain non-operational until it succeeds.
+  // ── Step 4: Subscribe WABA to app webhooks (fatal) ───────────────────
   let subscribedAppsAt: string | null = null
-  let subscriptionError: string | null = null
   try {
     await subscribeWabaToApp({ wabaId, accessToken })
     subscribedAppsAt = new Date().toISOString()
   } catch (err) {
-    subscriptionError = err instanceof Error ? err.message : 'Webhook subscription failed'
-    console.warn('[whatsapp/oauth] subscribed_apps failed:', subscriptionError)
+    const message = err instanceof Error ? err.message : 'Webhook subscription failed'
+    console.warn('[whatsapp/oauth] subscribed_apps failed:', message)
+    return NextResponse.json({ error: 'Meta did not accept the webhook subscription. Try again later.' }, { status: 502 })
   }
 
-  // Cross-account conflict check via service role
-  const { data: conflict } = await supabaseAdmin()
-    .from('whatsapp_config')
-    .select('account_id')
-    .eq('phone_number_id', phoneNumberId)
-    .maybeSingle()
-  if (!isPhoneNumberAvailable(conflict?.account_id, accountId)) {
-    return NextResponse.json(
-      { error: 'This phone number is already connected to another account.' },
-      { status: 409 }
-    )
-  }
-
-  // Existing row for this account?
-  const { data: existingRow } = await supabase
-    .from('whatsapp_config')
-    .select('id')
-    .eq('account_id', accountId)
-    .maybeSingle()
-
+  // ── Step 5: Persist ──────────────────────────────────────────────────
   const encryptedAccessToken = encrypt(accessToken)
   // Do NOT overwrite verify_token — keep any value set via the seed script
   // or manual form so the Meta webhook verification keeps passing.
+  // Preserve registered_at so UI does not regress after a re-auth.
   const oauthFields = {
     phone_number_id: phoneNumberId,
     waba_id: wabaId,
     access_token: encryptedAccessToken,
-    status: subscriptionError ? 'disconnected' : 'connected',
-    connected_at: subscriptionError ? null : new Date().toISOString(),
+    status: existingRow?.registered_at ? 'connected' : 'disconnected',
+    connected_at: existingRow?.registered_at ? new Date().toISOString() : null,
     subscribed_apps_at: subscribedAppsAt,
-    registered_at: null,
-    last_registration_error: subscriptionError,
+    registered_at: existingRow?.registered_at ?? null,
+    last_registration_error: null,
     updated_at: new Date().toISOString(),
   }
 
@@ -238,9 +254,8 @@ async function finishOAuth(
     // 2FA PIN in the credentials form and click Save Configuration.
     registration_skipped: true,
     authorization_status: 'authorized',
-    webhook_status: subscriptionError ? 'error' : 'subscribed',
-    registration_status: 'pending',
-    operational: false,
-    error: subscriptionError,
+    webhook_status: 'subscribed',
+    registration_status: existingRow?.registered_at ? 'registered' : 'pending',
+    operational: Boolean(existingRow?.registered_at),
   })
 }
