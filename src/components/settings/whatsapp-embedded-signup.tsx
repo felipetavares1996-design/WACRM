@@ -45,7 +45,7 @@ export interface EmbeddedSignupResult {
 interface MetaSessionMessage {
   type?: string;
   event?: string;
-  data?: { phone_number_id?: string; waba_id?: string };
+  data?: { phone_number_id?: string; waba_id?: string; waba_ids?: string[] };
 }
 
 interface Props {
@@ -55,7 +55,7 @@ interface Props {
 
 export function WhatsAppEmbeddedSignup({ onSuccess, disabled }: Props) {
   const [connecting, setConnecting] = useState(false);
-  const sessionDataRef = useRef<{ waba_id?: string; phone_number_id?: string }>({});
+  const sessionDataRef = useRef<{ waba_id?: string; phone_number_id?: string; waba_ids?: string[] }>({});
   const appId = process.env.NEXT_PUBLIC_META_APP_ID;
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;
 
@@ -81,8 +81,8 @@ export function WhatsAppEmbeddedSignup({ onSuccess, disabled }: Props) {
     try {
       const d: MetaSessionMessage =
         typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (d?.type === 'WA_EMBEDDED_SIGNUP' && d?.event === 'FINISH') {
-        sessionDataRef.current = { waba_id: d.data?.waba_id, phone_number_id: d.data?.phone_number_id };
+      if (d?.type === 'WA_EMBEDDED_SIGNUP' && d?.event?.startsWith('FINISH')) {
+        sessionDataRef.current = { waba_id: d.data?.waba_id, phone_number_id: d.data?.phone_number_id, waba_ids: d.data?.waba_ids };
       }
     } catch { /* ignore non-JSON */ }
   }, []);
@@ -103,6 +103,13 @@ export function WhatsAppEmbeddedSignup({ onSuccess, disabled }: Props) {
     }
     setConnecting(true);
     sessionDataRef.current = {};
+    const stateResponse = await fetch('/api/whatsapp/oauth', { headers: { 'x-wacrm-oauth': '1' } });
+    const { state } = await stateResponse.json() as { state?: string };
+    if (!stateResponse.ok || !state) {
+      setConnecting(false);
+      toast.error('Could not start the Meta authorization session.');
+      return;
+    }
 
     window.FB.login(async (response: FbAuthResponse) => {
       if (response.status !== 'connected' || !response.authResponse?.code) {
@@ -113,23 +120,23 @@ export function WhatsAppEmbeddedSignup({ onSuccess, disabled }: Props) {
         return;
       }
       const { code } = response.authResponse;
-      const { waba_id, phone_number_id } = sessionDataRef.current;
+      const { waba_id, phone_number_id, waba_ids } = sessionDataRef.current;
       try {
         const res = await fetch('/api/whatsapp/oauth', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code, waba_id, phone_number_id }),
+          headers: { 'Content-Type': 'application/json', 'x-wacrm-oauth': '1' },
+          body: JSON.stringify({ code, state, waba_id, phone_number_id, waba_ids }),
         });
         const data = await res.json();
-        if (!res.ok || !data.success) {
+        if (!res.ok || !data.success || data.error || data.webhook_status === 'error') {
           toast.error(data.error || 'Connection failed. Please try again.');
           return;
         }
         const name = data.phone_info?.verified_name || data.phone_info?.display_phone_number;
         toast.success(
           name
-            ? `Connected: ${name} — add your 2FA PIN below to enable inbound messages.`
-            : 'WhatsApp connected! Add your 2FA PIN below to enable inbound messages.',
+            ? `Authorization saved: ${name}. Webhook and registration status remain pending.`
+            : 'Authorization saved. Webhook and registration status remain pending.',
           { duration: 8000 }
         );
         onSuccess(data as EmbeddedSignupResult);
