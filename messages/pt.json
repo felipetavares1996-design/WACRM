@@ -1519,6 +1519,38 @@
       "oauthAlreadyConnected": "Já conectado via OAuth.",
       "oauthHint": "Clicar no botão abre um popup da Meta. Conclua o fluxo, depois adicione seu PIN de 2FA no formulário abaixo para habilitar mensagens recebidas."
     }
+  },
+  "SignupPage": {
+    "passwordMismatch": "As senhas não coincidem.",
+    "passwordTooShort": "A senha deve ter pelo menos 6 caracteres.",
+    "titleInvite": "Criar conta e entrar na equipe",
+    "title": "Criar conta",
+    "descriptionInvite": "Confirme seu e-mail e aceite o convite para entrar na equipe.",
+    "description": "Comece a usar o CRM para WhatsApp",
+    "namePlaceholder": "Seu nome completo",
+    "emailPlaceholder": "voce@exemplo.com",
+    "passwordPlaceholder": "Pelo menos 6 caracteres",
+    "confirmPasswordPlaceholder": "Repita sua senha",
+    "creatingAccount": "Criando conta...",
+    "checkEmail": "Confira seu e-mail",
+    "backToLogin": "Voltar para entrar",
+    "nameLabel": "Nome completo",
+    "emailLabel": "E-mail",
+    "passwordLabel": "Senha",
+    "confirmPasswordLabel": "Confirmar senha",
+    "hasAccount": "Já tem uma conta?",
+    "signIn": "Entrar",
+    "emailSentBefore": "Enviamos um link de confirmação para",
+    "emailSentAfter": "Confira sua caixa de entrada e clique no link para confirmar sua conta.",
+    "errors": {
+      "generic": "Não foi possível criar sua conta. Tente novamente mais tarde.",
+      "user_already_exists": "Já existe uma conta com este e-mail.",
+      "email_exists": "Já existe uma conta com este e-mail.",
+      "email_address_invalid": "Digite um endereço de e-mail válido.",
+      "weak_password": "Escolha uma senha mais forte.",
+      "over_email_send_rate_limit": "Aguarde um pouco antes de tentar novamente.",
+      "over_request_rate_limit": "Muitas tentativas. Tente novamente mais tarde.",
+      "signup_disabled": "Novos cadastros estão indisponíveis no momento."
+    }
   }
 }
-

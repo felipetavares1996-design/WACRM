@@ -1697,5 +1697,38 @@
       "reindexTooltip": "Re-embed all documents (e.g. after adding an embeddings key)",
       "loading": "Loading…"
     }
+  },
+  "SignupPage": {
+    "passwordMismatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "titleInvite": "Create account & join",
+    "title": "Create account",
+    "descriptionInvite": "Verify your email, then accept the invitation to join your team.",
+    "description": "Get started with CRM Template for WhatsApp",
+    "namePlaceholder": "John Doe",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "At least 6 characters",
+    "confirmPasswordPlaceholder": "Repeat your password",
+    "creatingAccount": "Creating account...",
+    "checkEmail": "Check your email",
+    "backToLogin": "Back to sign in",
+    "nameLabel": "Full name",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "confirmPasswordLabel": "Confirm password",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "emailSentBefore": "We've sent a confirmation link to",
+    "emailSentAfter": "Please check your inbox and click the link to verify your account.",
+    "errors": {
+      "generic": "We couldn't create your account. Please try again later.",
+      "user_already_exists": "An account with this email already exists.",
+      "email_exists": "An account with this email already exists.",
+      "email_address_invalid": "Enter a valid email address.",
+      "weak_password": "Choose a stronger password.",
+      "over_email_send_rate_limit": "Please wait before trying again.",
+      "over_request_rate_limit": "Too many attempts. Please try again later.",
+      "signup_disabled": "New registrations are currently unavailable."
+    }
   }
 }
