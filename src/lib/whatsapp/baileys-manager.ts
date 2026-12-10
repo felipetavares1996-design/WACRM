@@ -58,7 +58,9 @@ interface BaileysSessionEntry {
   manuallyDisconnected: boolean;
 }
 
-const SESSIONS_ROOT = path.join(process.cwd(), '.whatsapp-sessions');
+const SESSIONS_ROOT =
+  process.env.WHATSAPP_SESSIONS_DIR?.trim() ||
+  path.join(/*turbopackIgnore: true*/ process.cwd(), '.whatsapp-sessions');
 const MAX_RECONNECT_ATTEMPTS = 5;
 
 const logger = pino({ level: 'silent' });
@@ -87,12 +89,17 @@ function supabaseAdmin(): SupabaseClient {
 
 function authDirFor(accountId: string): string {
   const safe = accountId.replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(SESSIONS_ROOT, safe);
+  return path.join(/*turbopackIgnore: true*/ SESSIONS_ROOT, safe);
 }
 
 function hasSavedAuth(accountId: string): boolean {
   try {
-    return fs.existsSync(path.join(authDirFor(accountId), 'creds.json'));
+    return fs.existsSync(
+      /*turbopackIgnore: true*/ path.join(
+        /*turbopackIgnore: true*/ authDirFor(accountId),
+        'creds.json',
+      ),
+    );
   } catch {
     return false;
   }
@@ -101,8 +108,8 @@ function hasSavedAuth(accountId: string): boolean {
 function removeSavedAuth(accountId: string): void {
   try {
     const dir = authDirFor(accountId);
-    if (fs.existsSync(dir)) {
-      fs.rmSync(dir, { recursive: true, force: true });
+    if (fs.existsSync(/*turbopackIgnore: true*/ dir)) {
+      fs.rmSync(/*turbopackIgnore: true*/ dir, { recursive: true, force: true });
     }
   } catch (err) {
     console.error('[baileys] failed removing auth dir:', err);
@@ -504,6 +511,34 @@ export async function startBaileysSession(
   }
 
   return toSnapshot(entry);
+}
+
+/**
+ * Scan the persisted sessions directory on server startup and resume any
+ * previously authenticated WhatsApp accounts automatically.
+ */
+export async function resumeAllSavedBaileysSessions(): Promise<void> {
+  try {
+    if (!fs.existsSync(/*turbopackIgnore: true*/ SESSIONS_ROOT)) return;
+    const dirs = fs.readdirSync(/*turbopackIgnore: true*/ SESSIONS_ROOT, {
+      withFileTypes: true,
+    });
+    for (const dirent of dirs) {
+      if (!dirent.isDirectory()) continue;
+      const accountId = dirent.name;
+      if (!hasSavedAuth(accountId)) continue;
+      void getBaileysSessionStatus(accountId, { autoResume: true }).catch(
+        (err) => {
+          console.error(
+            `[baileys] startup resume failed for account ${accountId}:`,
+            err,
+          );
+        },
+      );
+    }
+  } catch (err) {
+    console.error('[baileys] resumeAllSavedBaileysSessions failed:', err);
+  }
 }
 
 /**

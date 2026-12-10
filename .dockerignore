@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitignore
+.env*
+.whatsapp-sessions
+coverage
+mcp-server/node_modules
+*.log
+*.tsbuildinfo
+
