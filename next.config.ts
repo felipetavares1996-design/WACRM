@@ -68,6 +68,13 @@ const SECURITY_HEADERS = [
 ] as const;
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    "@whiskeysockets/baileys",
+    "@hapi/boom",
+    "pino",
+    "qrcode",
+    "ws",
+  ],
   /**
    * Cache-Control policy.
    *

@@ -189,6 +189,17 @@ export default function InboxPage() {
         return;
       }
 
+      try {
+        const res = await fetch("/api/whatsapp/config", { cache: "no-store" });
+        if (res.ok) {
+          const health = await res.json();
+          setWhatsappConnected(Boolean(health?.connected));
+          return;
+        }
+      } catch {
+        // fall through to DB status
+      }
+
       const { data } = await supabase
         .from("whatsapp_config")
         .select("status")

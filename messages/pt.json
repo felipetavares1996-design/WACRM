@@ -388,7 +388,9 @@
         "save": "Adicionar nota",
         "noNotes": "Nenhuma nota ainda."
       },
-      "dealsTab": { "noDeals": "Nenhum negócio ainda" },
+      "dealsTab": {
+        "noDeals": "Nenhum negócio ainda"
+      },
       "tagsTab": {
         "clickTagDesc": "Clique em uma etiqueta para adicioná-la ou removê-la deste contato.",
         "noTagsAvailable": "Nenhuma etiqueta disponível. Crie etiquetas em Configurações."
@@ -810,7 +812,11 @@
       "step": "{count} etapa",
       "stepPlural": "{count} etapas",
       "noSteps": "Nenhuma etapa registrada.",
-      "status": { "success": "sucesso", "partial": "parcial", "failed": "falhou" },
+      "status": {
+        "success": "sucesso",
+        "partial": "parcial",
+        "failed": "falhou"
+      },
       "back": "Voltar",
       "backAria": "Voltar"
     },
@@ -831,14 +837,38 @@
         "close_conversation": "Fechar conversa"
       },
       "triggers": {
-        "new_message_received": { "label": "Nova mensagem recebida", "hint": "Qualquer mensagem recebida" },
-        "first_inbound_message": { "label": "Primeira mensagem do contato", "hint": "Primeira vez que este contato envia mensagem (funciona para contatos manuais também)" },
-        "keyword_match": { "label": "Correspondência de palavra-chave", "hint": "A mensagem contém palavra(s)-chave específica(s)" },
-        "interactive_reply": { "label": "Resposta de botão / lista", "hint": "O cliente toca em um botão cujo id corresponde — encadeie menus entre automações" },
-        "new_contact_created": { "label": "Novo contato criado", "hint": "Quando um contato é criado automaticamente por mensagem recebida" },
-        "conversation_assigned": { "label": "Conversa atribuída", "hint": "Quando atribuída a um agente" },
-        "tag_added": { "label": "Etiqueta adicionada", "hint": "Quando uma etiqueta é adicionada a um contato" },
-        "time_based": { "label": "Baseado em tempo", "hint": "Em um agendamento recorrente" }
+        "new_message_received": {
+          "label": "Nova mensagem recebida",
+          "hint": "Qualquer mensagem recebida"
+        },
+        "first_inbound_message": {
+          "label": "Primeira mensagem do contato",
+          "hint": "Primeira vez que este contato envia mensagem (funciona para contatos manuais também)"
+        },
+        "keyword_match": {
+          "label": "Correspondência de palavra-chave",
+          "hint": "A mensagem contém palavra(s)-chave específica(s)"
+        },
+        "interactive_reply": {
+          "label": "Resposta de botão / lista",
+          "hint": "O cliente toca em um botão cujo id corresponde — encadeie menus entre automações"
+        },
+        "new_contact_created": {
+          "label": "Novo contato criado",
+          "hint": "Quando um contato é criado automaticamente por mensagem recebida"
+        },
+        "conversation_assigned": {
+          "label": "Conversa atribuída",
+          "hint": "Quando atribuída a um agente"
+        },
+        "tag_added": {
+          "label": "Etiqueta adicionada",
+          "hint": "Quando uma etiqueta é adicionada a um contato"
+        },
+        "time_based": {
+          "label": "Baseado em tempo",
+          "hint": "Em um agendamento recorrente"
+        }
       },
       "trigger": "Gatilho",
       "triggerType": "Tipo de gatilho",
@@ -855,31 +885,61 @@
       "saveDraft": "Salvar rascunho",
       "untitled": "Automação sem título",
       "backToAutomations": "Voltar às automações",
-      "toasts": { "saved": "Automação salva", "created": "Automação criada", "saveFailed": "Falha ao salvar" },
-      "tags": { "select": "Selecionar uma etiqueta…", "placeholder": "ID da etiqueta", "unknown": "{id} (etiqueta desconhecida)" },
-      "fields": { "name": "Nome", "email": "E-mail", "company": "Empresa", "customFields": "Campos personalizados", "unknown": "{id} (campo desconhecido)" },
-      "agents": { "select": "Selecionar um agente…", "placeholder": "ID do agente", "unknown": "{id} (agente desconhecido)" },
+      "toasts": {
+        "saved": "Automação salva",
+        "created": "Automação criada",
+        "saveFailed": "Falha ao salvar"
+      },
+      "tags": {
+        "select": "Selecionar uma etiqueta…",
+        "placeholder": "ID da etiqueta",
+        "unknown": "{id} (etiqueta desconhecida)"
+      },
+      "fields": {
+        "name": "Nome",
+        "email": "E-mail",
+        "company": "Empresa",
+        "customFields": "Campos personalizados",
+        "unknown": "{id} (campo desconhecido)"
+      },
+      "agents": {
+        "select": "Selecionar um agente…",
+        "placeholder": "ID do agente",
+        "unknown": "{id} (agente desconhecido)"
+      },
       "pipelines": {
-        "pipelineLabel": "Funil", "pipelineIdLabel": "ID do funil",
-        "stageLabel": "Etapa", "stageIdLabel": "ID da etapa",
-        "selectPipeline": "Selecionar um funil…", "selectStage": "Selecionar uma etapa…",
+        "pipelineLabel": "Funil",
+        "pipelineIdLabel": "ID do funil",
+        "stageLabel": "Etapa",
+        "stageIdLabel": "ID da etapa",
+        "selectPipeline": "Selecionar um funil…",
+        "selectStage": "Selecionar uma etapa…",
         "selectPipelineFirst": "Selecione um funil primeiro…",
-        "unknownPipeline": "{id} (funil desconhecido)", "unknownStage": "{id} (etapa desconhecida)"
+        "unknownPipeline": "{id} (funil desconhecido)",
+        "unknownStage": "{id} (etapa desconhecida)"
       },
       "templates": {
-        "templateLabel": "Modelo", "templateNameLabel": "Nome do modelo", "languageLabel": "Idioma",
+        "templateLabel": "Modelo",
+        "templateNameLabel": "Nome do modelo",
+        "languageLabel": "Idioma",
         "select": "Selecionar um modelo…",
         "unknown": "{name} ({lang}) — não está na lista de aprovados",
         "unknownLang": "desconhecido"
       },
-      "branches": { "yes": "Sim", "no": "Não" },
+      "branches": {
+        "yes": "Sim",
+        "no": "Não"
+      },
       "addStep": "Adicionar etapa",
       "config": {
         "messageText": "Texto da mensagem",
         "placeholderMessageText": "Olá! Obrigado por entrar em contato…",
         "tagLabel": "Etiqueta",
         "modeLabel": "Modo",
-        "modes": { "round_robin": "Rodízio", "specific": "Agente específico" },
+        "modes": {
+          "round_robin": "Rodízio",
+          "specific": "Agente específico"
+        },
         "agentLabel": "Agente",
         "fieldLabel": "Campo",
         "valueLabel": "Valor",
@@ -887,7 +947,11 @@
         "titleLabel": "Título",
         "amountLabel": "Quantidade",
         "unitLabel": "Unidade",
-        "units": { "minutes": "Minutos", "hours": "Horas", "days": "Dias" },
+        "units": {
+          "minutes": "Minutos",
+          "hours": "Horas",
+          "days": "Dias"
+        },
         "subjectLabel": "Assunto",
         "subjects": {
           "tag_presence": "Presença de etiqueta",
@@ -913,15 +977,19 @@
   },
   "Flows": {
     "list": {
-      "title": "Fluxos", "beta": "Beta",
+      "title": "Fluxos",
+      "beta": "Beta",
       "description": "Crie conversas de WhatsApp com ramificações e botões. Útil para menus, FAQs e triagem.",
       "newFlow": "Novo fluxo",
-      "statusDraft": "Rascunho", "statusActive": "Ativo", "statusArchived": "Arquivado",
+      "statusDraft": "Rascunho",
+      "statusActive": "Ativo",
+      "statusArchived": "Arquivado",
       "loadError": "Não foi possível carregar os fluxos.",
       "createError": "Não foi possível criar o fluxo.",
       "cloneError": "Falha ao clonar",
       "deleteConfirm": "Excluir \"{name}\"? Todas as execuções ativas serão encerradas imediatamente.",
-      "deleteSuccess": "Fluxo excluído.", "deleteError": "Não foi possível excluir o fluxo.",
+      "deleteSuccess": "Fluxo excluído.",
+      "deleteError": "Não foi possível excluir o fluxo.",
       "emptyTitle": "Nenhum fluxo ainda",
       "emptyDesc": "Crie sua primeira conversa — menu de boas-vindas, consulta de pedido, bot de FAQ.",
       "createFirst": "Crie seu primeiro fluxo",
@@ -934,7 +1002,8 @@
       "cancel": "Cancelar",
       "createBlank": "Criar fluxo em branco",
       "runCount": "{count} {count, plural, =1 {execução} other {execuções}}",
-      "edit": "Editar", "delete": "Excluir",
+      "edit": "Editar",
+      "delete": "Excluir",
       "triggerKeywordNone": "Acionado por palavra-chave (nenhuma definida)",
       "triggerKeyword": "Acionado por: {keywords}",
       "triggerFirstInbound": "Acionado pela primeira mensagem recebida do contato",
@@ -951,34 +1020,48 @@
       "emptyState": "Nenhuma execução ainda. Acione o fluxo de um número pessoal do WhatsApp.",
       "loadError": "Não foi possível carregar as execuções.",
       "unknownContact": "Contato desconhecido",
-      "atNode": "no nó {node}", "started": "Iniciado {time}",
-      "reprompts": "{count} reperguntas", "ranFor": "rodou por {duration}",
+      "atNode": "no nó {node}",
+      "started": "Iniciado {time}",
+      "reprompts": "{count} reperguntas",
+      "ranFor": "rodou por {duration}",
       "capturedVars": "Variáveis capturadas ({count})",
       "noEvents": "Nenhum evento registrado para esta execução.",
-      "statusActive": "Ativo", "statusCompleted": "Concluído",
-      "statusHandedOff": "Transferido", "statusTimedOut": "Tempo esgotado",
-      "statusPaused": "Pausado pelo agente", "statusFailed": "Falhou"
+      "statusActive": "Ativo",
+      "statusCompleted": "Concluído",
+      "statusHandedOff": "Transferido",
+      "statusTimedOut": "Tempo esgotado",
+      "statusPaused": "Pausado pelo agente",
+      "statusFailed": "Falhou"
     },
     "builder": {
-      "triggerTitle": "Gatilho", "whenLabel": "Quando…",
+      "triggerTitle": "Gatilho",
+      "whenLabel": "Quando…",
       "triggerKeywordTitle": "Uma mensagem contém uma palavra-chave",
       "triggerFirstInboundTitle": "Primeira mensagem recebida de um cliente",
       "triggerManualTitle": "Apenas manual (sem acionamento automático)",
       "keywordsLabel": "Palavras-chave (separadas por vírgula)",
       "keywordsPlaceholder": "suporte, ajuda, oi",
-      "entryNodeTitle": "Nó de entrada:", "entryNodePlaceholder": "Escolha o primeiro nó…",
+      "entryNodeTitle": "Nó de entrada:",
+      "entryNodePlaceholder": "Escolha o primeiro nó…",
       "nodesTitle": "Nós ({count})",
       "nodesEmpty": "Adicione <strong>Início</strong> → <strong>Enviar botões</strong> → <strong>Transferência</strong>.",
-      "addNode": "Adicionar nó", "setAsEntry": "Definir como entrada", "removeNode": "Remover nó",
-      "showAdvanced": "Mostrar avançado", "hideAdvanced": "Ocultar avançado",
+      "addNode": "Adicionar nó",
+      "setAsEntry": "Definir como entrada",
+      "removeNode": "Remover nó",
+      "showAdvanced": "Mostrar avançado",
+      "hideAdvanced": "Ocultar avançado",
       "nodeKeyLabel": "Chave do nó (identificador interno — mantenha estável para análises)",
       "replyIdsHint": "Os IDs de cada opção são mostrados acima. Normalmente não é necessário alterá-los.",
-      "badgeEntry": "Entrada", "noNodesYet": "Nenhum nó ainda.",
-      "deleteNode": "Excluir nó", "canvasView": "Tela", "listView": "Lista",
+      "badgeEntry": "Entrada",
+      "noNodesYet": "Nenhum nó ainda.",
+      "deleteNode": "Excluir nó",
+      "canvasView": "Tela",
+      "listView": "Lista",
       "noNodeSelected": "Nenhum nó selecionado",
       "noNodeDesc": "Selecione um nó na tela para editar sua configuração.",
       "form": {
-        "advancesTo": "Avança para", "textToCustomer": "Texto enviado ao cliente",
+        "advancesTo": "Avança para",
+        "textToCustomer": "Texto enviado ao cliente",
         "promptToCustomer": "Prompt enviado ao cliente",
         "varKeyLabel": "Chave da variável (flow_runs.vars; alfanumérico + sublinhado)",
         "varKeyPlaceholder": "ex.: nome, email, empresa",
@@ -986,49 +1069,101 @@
         "advanceAfterCapture": "Após capturar, avançar para",
         "internalNote": "Nota interna (para o agente que assume)",
         "endNodeHelp": "Nó terminal. Nenhuma configuração necessária.",
-        "bodyText": "Texto do corpo", "footerText": "Rodapé (opcional, 60 caracteres)",
+        "bodyText": "Texto do corpo",
+        "footerText": "Rodapé (opcional, 60 caracteres)",
         "buttonsHelp": "Botões (1–3) — cada um encaminha para um próximo nó",
         "optionTitlePlaceholder": "Título visível (≤20 caracteres)",
-        "nextNodePlaceholder": "Próximo nó…", "addButton": "Adicionar botão",
+        "nextNodePlaceholder": "Próximo nó…",
+        "addButton": "Adicionar botão",
         "buttonLabel": "Rótulo do botão (≤20 caracteres)",
         "rowsHelp": "Linhas (1–10 no total)",
         "sectionTitlePlaceholder": "Título da seção {count} (opcional)",
         "rowTitlePlaceholder": "Título da linha (≤24)",
-        "addRow": "Adicionar linha", "addSection": "Adicionar seção",
-        "ifLabel": "Se", "capturedVariable": "Variável capturada",
-        "contactHasTag": "Contato tem etiqueta", "contactField": "Campo do contato",
-        "varName": "nome da variável", "tagLabel": "Etiqueta", "fieldLabel": "Campo",
-        "pickTag": "Escolher uma etiqueta…", "pickField": "Escolher um campo…",
+        "addRow": "Adicionar linha",
+        "addSection": "Adicionar seção",
+        "ifLabel": "Se",
+        "capturedVariable": "Variável capturada",
+        "contactHasTag": "Contato tem etiqueta",
+        "contactField": "Campo do contato",
+        "varName": "nome da variável",
+        "tagLabel": "Etiqueta",
+        "fieldLabel": "Campo",
+        "pickTag": "Escolher uma etiqueta…",
+        "pickField": "Escolher um campo…",
         "operatorLabel": "Operador",
-        "isPresent": "está presente", "isAbsent": "está ausente",
-        "equals": "igual a", "contains": "contém", "valueLabel": "Valor",
+        "isPresent": "está presente",
+        "isAbsent": "está ausente",
+        "equals": "igual a",
+        "contains": "contém",
+        "valueLabel": "Valor",
         "ifTrueAdvance": "Se verdadeiro → avançar para",
         "ifFalseAdvance": "Se falso → avançar para",
-        "actionLabel": "Ação", "addTag": "Adicionar etiqueta", "removeTag": "Remover etiqueta",
-        "tagUuidPlaceholder": "UUID da etiqueta", "thenAdvanceTo": "Então avançar para",
+        "actionLabel": "Ação",
+        "addTag": "Adicionar etiqueta",
+        "removeTag": "Remover etiqueta",
+        "tagUuidPlaceholder": "UUID da etiqueta",
+        "thenAdvanceTo": "Então avançar para",
         "mediaTypeLabel": "Tipo de mídia",
-        "imageLabel": "Imagem (PNG, JPEG, WebP)", "videoLabel": "Vídeo (MP4, 3GP)",
+        "imageLabel": "Imagem (PNG, JPEG, WebP)",
+        "videoLabel": "Vídeo (MP4, 3GP)",
         "documentLabel": "Documento (PDF, Word, Excel, PowerPoint, TXT)",
-        "fileLabel": "Arquivo", "removeFile": "Remover arquivo", "uploading": "Enviando…",
+        "fileLabel": "Arquivo",
+        "removeFile": "Remover arquivo",
+        "uploading": "Enviando…",
         "clickToUpload": "Clique para enviar (máx. 16 MB)",
         "captionLabel": "Legenda (opcional, exibida abaixo da mídia)",
         "filenameLabel": "Nome do arquivo exibido ao cliente (apenas documentos)",
         "filenamePlaceholder": "fatura.pdf",
         "advanceAfterSending": "Após enviar, avançar para",
-        "pickNextNode": "Escolher o próximo nó…", "none": "— Nenhum —"
+        "pickNextNode": "Escolher o próximo nó…",
+        "none": "— Nenhum —"
       },
-      "categories": { "messaging": "Mensagens", "logic": "Lógica e dados", "flow": "Controle de fluxo" },
+      "categories": {
+        "messaging": "Mensagens",
+        "logic": "Lógica e dados",
+        "flow": "Controle de fluxo"
+      },
       "nodes": {
-        "start": { "label": "Início", "blurb": "Ponto de entrada do fluxo" },
-        "send_message": { "label": "Enviar mensagem", "blurb": "Envia mensagem de texto no WhatsApp" },
-        "send_buttons": { "label": "Enviar botões", "blurb": "Envia botões de resposta rápida" },
-        "send_list": { "label": "Enviar lista", "blurb": "Envia uma lista de opções tocáveis" },
-        "send_media": { "label": "Enviar mídia", "blurb": "Envia imagem, vídeo ou documento" },
-        "collect_input": { "label": "Coletar entrada", "blurb": "Faz uma pergunta e salva a resposta" },
-        "condition": { "label": "Se / senão", "blurb": "Ramifica com base em uma regra" },
-        "set_tag": { "label": "Etiquetar contato", "blurb": "Adiciona ou remove etiqueta" },
-        "handoff": { "label": "Transferir para agente", "blurb": "Transfere a conversa para um humano" },
-        "end": { "label": "Fim", "blurb": "Encerra o fluxo" }
+        "start": {
+          "label": "Início",
+          "blurb": "Ponto de entrada do fluxo"
+        },
+        "send_message": {
+          "label": "Enviar mensagem",
+          "blurb": "Envia mensagem de texto no WhatsApp"
+        },
+        "send_buttons": {
+          "label": "Enviar botões",
+          "blurb": "Envia botões de resposta rápida"
+        },
+        "send_list": {
+          "label": "Enviar lista",
+          "blurb": "Envia uma lista de opções tocáveis"
+        },
+        "send_media": {
+          "label": "Enviar mídia",
+          "blurb": "Envia imagem, vídeo ou documento"
+        },
+        "collect_input": {
+          "label": "Coletar entrada",
+          "blurb": "Faz uma pergunta e salva a resposta"
+        },
+        "condition": {
+          "label": "Se / senão",
+          "blurb": "Ramifica com base em uma regra"
+        },
+        "set_tag": {
+          "label": "Etiquetar contato",
+          "blurb": "Adiciona ou remove etiqueta"
+        },
+        "handoff": {
+          "label": "Transferir para agente",
+          "blurb": "Transfere a conversa para um humano"
+        },
+        "end": {
+          "label": "Fim",
+          "blurb": "Encerra o fluxo"
+        }
       }
     },
     "validation": {
@@ -1037,18 +1172,29 @@
       "jumpToNode": "Ir para o nó {key}"
     },
     "editorState": {
-      "saved": "Salvo.", "fixIssues": "Corrija os problemas abaixo antes de ativar.",
-      "statusActivated": "Fluxo ativado.", "statusArchived": "Arquivado.", "statusDraft": "Salvo como rascunho."
+      "saved": "Salvo.",
+      "fixIssues": "Corrija os problemas abaixo antes de ativar.",
+      "statusActivated": "Fluxo ativado.",
+      "statusArchived": "Arquivado.",
+      "statusDraft": "Salvo como rascunho."
     },
     "summary": {
       "options": "{count} {count, plural, =1 {opção} other {opções}}",
       "optionsAcrossSections": "{rowCount} {rowCount, plural, =1 {opção} other {opções}} em {sectionCount} {sectionCount, plural, =1 {seção} other {seções}}",
       "noFile": "{label} (nenhum arquivo enviado)",
-      "media": "Mídia", "image": "Imagem", "video": "Vídeo", "document": "Documento", "audio": "Áudio",
+      "media": "Mídia",
+      "image": "Imagem",
+      "video": "Vídeo",
+      "document": "Documento",
+      "audio": "Áudio",
       "hasTag": "tem etiqueta {tag}",
-      "opContains": "contém", "opExists": "existe", "opMissing": "ausente",
-      "modeAdd": "Adicionar", "modeRemove": "Remover",
-      "tagPicked": "{mode} etiqueta {tag}…", "tagNone": "{mode} etiqueta (nenhuma escolhida)"
+      "opContains": "contém",
+      "opExists": "existe",
+      "opMissing": "ausente",
+      "modeAdd": "Adicionar",
+      "modeRemove": "Remover",
+      "tagPicked": "{mode} etiqueta {tag}…",
+      "tagNone": "{mode} etiqueta (nenhuma escolhida)"
     }
   },
   "Settings": {
@@ -1316,9 +1462,11 @@
       "noTemplates": "Nenhum modelo ainda.",
       "createFirst": "Crie seu primeiro modelo de mensagem para começar.",
       "editTitle": "Editar aciona revisão da Meta — status muda para PENDENTE.",
-      "editLabel": "Editar modelo", "edit": "Editar",
+      "editLabel": "Editar modelo",
+      "edit": "Editar",
       "resubmitTitle": "Edite e reenvie à Meta para revisão.",
-      "resubmitLabel": "Editar e reenviar modelo", "resubmit": "Reenviar",
+      "resubmitLabel": "Editar e reenviar modelo",
+      "resubmit": "Reenviar",
       "deleteMetaLocallyAria": "Excluir da Meta e localmente",
       "deleteLocallyAria": "Excluir localmente",
       "deleteMetaLocallyTitle": "Excluir da Meta e localmente",
@@ -1332,16 +1480,21 @@
       "namePlaceholder": "ex.: confirmacao_pedido",
       "nameFixed": "O nome é fixo após o modelo existir na Meta.",
       "nameHint": "Apenas letras minúsculas, dígitos e sublinhados.",
-      "category": "Categoria", "language": "Idioma",
+      "category": "Categoria",
+      "language": "Idioma",
       "langFixed": "O idioma é fixo após o modelo existir na Meta.",
       "langHint": "Deve corresponder exatamente ao código na Meta — <code>en_US</code> e <code>en</code> são distintos.",
       "header": "Cabeçalho",
-      "headerNone": "Nenhum", "headerText": "Texto", "headerImage": "Imagem",
-      "headerVideo": "Vídeo", "headerDocument": "Documento",
+      "headerNone": "Nenhum",
+      "headerText": "Texto",
+      "headerImage": "Imagem",
+      "headerVideo": "Vídeo",
+      "headerDocument": "Documento",
       "headerTextPlaceholder": "Texto do cabeçalho (máx. 60 caracteres, {{1}} opcional)",
       "headerSampleAria": "Valor de exemplo para a variável do cabeçalho",
       "headerSamplePlaceholder": "Valor de exemplo para {{1}} (obrigatório para revisão)",
-      "uploadImage": "Enviar imagem", "uploadHint": "JPEG ou PNG, ≤5 MB",
+      "uploadImage": "Enviar imagem",
+      "uploadHint": "JPEG ou PNG, ≤5 MB",
       "mediaUrlPlaceholder": "https://… (ou cole um link público de {format})",
       "imageHint": "Envie JPEG/PNG (≤5 MB) ou cole link HTTPS público.",
       "mediaHint": "Deve ser link HTTPS público. A Meta o busca uma vez durante a revisão.",
@@ -1355,20 +1508,28 @@
       "samplePlaceholder": "Exemplo para {var}",
       "footer": "Rodapé (opcional)",
       "footerPlaceholder": "Texto do rodapé (máx. 60 caracteres)",
-      "buttons": "Botões (opcional)", "addButton": "Adicionar botão",
+      "buttons": "Botões (opcional)",
+      "addButton": "Adicionar botão",
       "buttonsLimit": "Até {max} botões. QUICK_REPLY devem vir antes de URL / telefone / copiar código.",
-      "btnQuickReply": "Resposta rápida", "btnUrl": "URL", "btnPhone": "Telefone", "btnCopyCode": "Copiar código",
+      "btnQuickReply": "Resposta rápida",
+      "btnUrl": "URL",
+      "btnPhone": "Telefone",
+      "btnCopyCode": "Copiar código",
       "btnLabelPlaceholder": "Rótulo do botão",
       "urlPlaceholder": "https://exemplo.com/caminho ou com sufixo {{1}}",
       "urlSamplePlaceholder": "Valor de exemplo para {{1}} (obrigatório quando URL tem variável)",
       "phonePlaceholder": "+5511999999999",
       "codePlaceholder": "Código de exemplo (ex.: VERAO20)",
-      "cancel": "Cancelar", "saving": "Salvando…", "submitting": "Enviando…",
-      "saveResubmit": "Salvar e reenviar", "submitApproval": "Enviar para aprovação",
+      "cancel": "Cancelar",
+      "saving": "Salvando…",
+      "submitting": "Enviando…",
+      "saveResubmit": "Salvar e reenviar",
+      "submitApproval": "Enviar para aprovação",
       "deleteDialogTitle": "Excluir modelo?",
       "deleteMetaDesc": "\"{name}\" será excluído da Meta e do wacrm. Não pode ser desfeito.",
       "deleteLocalDesc": "\"{name}\" será excluído do wacrm. Nunca foi enviado à Meta.",
-      "deleting": "Excluindo…", "delete": "Excluir",
+      "deleting": "Excluindo…",
+      "delete": "Excluir",
       "toastLoadFailed": "Falha ao carregar modelos",
       "toastSubmitFailed": "Falha ao enviar",
       "toastSubmitEditSuccess": "Edição enviada — Meta normalmente revisa em 24 horas.",
@@ -1380,10 +1541,12 @@
       "toastSyncFailed": "Falha ao sincronizar: {preview}",
       "toastSyncTruncated": "Sincronizados apenas os primeiros 2000 modelos — sincronize novamente para continuar.",
       "toastSyncError": "Falha ao sincronizar modelos",
-      "toastDeleteSuccess": "Modelo excluído", "toastDeleteError": "Falha ao excluir modelo",
+      "toastDeleteSuccess": "Modelo excluído",
+      "toastDeleteError": "Falha ao excluir modelo",
       "toastInvalidImage": "A imagem do cabeçalho deve ser JPEG ou PNG.",
       "toastImageTooLarge": "A imagem tem {size} MB — limite da Meta é 5 MB.",
-      "toastUploadSuccess": "Imagem enviada.", "toastUploadFailed": "Falha no envio."
+      "toastUploadSuccess": "Imagem enviada.",
+      "toastUploadFailed": "Falha no envio."
     },
     "aiConfig": {
       "title": "Configuração do agente",
@@ -1392,7 +1555,9 @@
       "loadFailed": "Falha ao carregar configuração de IA",
       "providerAndKey": "Provedor e chave",
       "encryptionNotice": "Sua chave é criptografada em repouso (AES-256-GCM) e nunca exibida novamente após salvar.",
-      "provider": "Provedor", "model": "Modelo", "apiKey": "Chave de API",
+      "provider": "Provedor",
+      "model": "Modelo",
+      "apiKey": "Chave de API",
       "testKey": "Testar chave",
       "testSuccess": "Chave funciona — o provedor respondeu.",
       "testRejected": "O provedor rejeitou a solicitação.",
@@ -1414,7 +1579,8 @@
       "handoffTo": "Encaminhar para",
       "handoffToDesc": "Quando o bot não consegue ajudar — ou atinge o limite — ele pausa e encaminha o chat aqui.",
       "handoffQueue": "Fila não atribuída (qualquer agente pode atender)",
-      "remove": "Remover", "save": "Salvar",
+      "remove": "Remover",
+      "save": "Salvar",
       "missingModel": "Digite um nome de modelo.",
       "missingApiKey": "Digite sua chave de API.",
       "saveSuccess": "Assistente de IA salvo.",
@@ -1517,7 +1683,38 @@
       "oauthTitle": "Conexão rápida — Embedded Signup",
       "oauthDesc": "Conecte sua conta WhatsApp Business com um clique. A Meta abrirá um popup seguro onde você autoriza o acesso.",
       "oauthAlreadyConnected": "Já conectado via OAuth.",
-      "oauthHint": "Clicar no botão abre um popup da Meta. Conclua o fluxo, depois adicione seu PIN de 2FA no formulário abaixo para habilitar mensagens recebidas."
+      "oauthHint": "Clicar no botão abre um popup da Meta. Conclua o fluxo, depois adicione seu PIN de 2FA no formulário abaixo para habilitar mensagens recebidas.",
+      "qrDescription": "Conecte seu WhatsApp escaneando o QR Code — sem precisar configurar tokens ou API da Meta.",
+      "qrCardTitle": "Conexão via QR Code",
+      "qrCardDesc": "Vincule seu número do WhatsApp diretamente ao CRM escaneando o código abaixo.",
+      "qrStatusConnected": "Conectado",
+      "qrStatusWaitingScan": "Aguardando leitura",
+      "qrStatusConnecting": "Conectando...",
+      "qrConnectedDevice": "WhatsApp conectado",
+      "qrConnectedSince": "Conectado em {date}",
+      "qrDisconnect": "Desconectar",
+      "qrDisconnecting": "Desconectando...",
+      "qrInstructionsTitle": "Como conectar",
+      "qrStep1": "Abra o WhatsApp no seu celular",
+      "qrStep2": "Toque em Mais opções (⋮) ou Configurações e selecione Aparelhos conectados",
+      "qrStep3": "Toque em Conectar aparelho",
+      "qrStep4": "Aponte a câmera do celular para este QR Code",
+      "qrAutoRefreshHint": "O QR Code atualiza automaticamente caso expire.",
+      "qrRegenerate": "Gerar novo QR Code",
+      "qrCancel": "Cancelar",
+      "qrGeneratingTitle": "Gerando QR Code...",
+      "qrGeneratingDesc": "Iniciando sessão do WhatsApp. Isso leva apenas alguns segundos.",
+      "qrDisconnectedTitle": "Nenhum WhatsApp conectado",
+      "qrDisconnectedDesc": "Clique no botão abaixo para gerar o QR Code e conectar seu número ao CRM.",
+      "qrConnectBtn": "Conectar WhatsApp (QR Code)",
+      "qrGeneratingBtn": "Gerando QR Code...",
+      "qrAdminOnlyHint": "Apenas administradores podem conectar ou desconectar o WhatsApp da conta.",
+      "qrWarningTitle": "Aviso da conexão",
+      "qrLoadError": "Não foi possível carregar o status do WhatsApp.",
+      "qrStartError": "Não foi possível gerar o QR Code.",
+      "qrDisconnectError": "Não foi possível desconectar o WhatsApp.",
+      "qrConnectedToast": "WhatsApp conectado com sucesso!",
+      "qrDisconnectedToast": "WhatsApp desconectado."
     }
   },
   "SignupPage": {

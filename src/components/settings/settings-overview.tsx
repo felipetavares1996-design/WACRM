@@ -129,9 +129,13 @@ export function SettingsOverview({
         fetch('/api/whatsapp/config', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       if (cancelled) return;
+      const isConnected =
+        health.status === 'fulfilled' && !!health.value?.connected;
       setWhatsapp({
-        configured: row.status === 'fulfilled' && !!row.value.data?.phone_number_id,
-        connected: health.status === 'fulfilled' && !!health.value?.connected,
+        configured:
+          isConnected ||
+          (row.status === 'fulfilled' && !!row.value.data?.phone_number_id),
+        connected: isConnected,
       });
       setWhatsappLoading(false);
     })();
